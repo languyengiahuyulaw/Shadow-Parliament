@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>QUỐC HỘI BÓNG TỐI — Ván Cờ Quyền Lực Tối Thượng</title>
+
+  <!-- PWA & GitHub Pages (đường dẫn tương đối) -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2c1e16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Quốc Hội">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- Font Pixel (có fallback hệ thống khi offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+  <!-- ================= HEADER / THANH CHỈ SỐ ================= -->
+  <header class="rpg-box topbar">
+    <div class="brand-wrap">
+      <div class="brand-icon" aria-hidden="true">🏛️</div>
+      <div style="min-width:0;">
+        <div class="brand-title-row">
+          <h1 class="font-pixel brand-title">QUỐC HỘI BÓNG TỐI</h1>
+          <span id="uiSponsorBadge" class="badge badge-amber">VÁN CỜ QUYỀN LỰC</span>
+          <span id="uiRuleBadge" class="badge badge-sky">LUẬT THƯỜNG • 50%+1</span>
+          <span id="uiShutdownBadge" class="badge badge-red pulse-alert hidden">⚠ TẠM ĐÓNG CỬA</span>
+        </div>
+        <p id="proposalTitle" class="proposal-subtitle truncate">Đề án: Đang chờ khai mạc phiên họp...</p>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill">
+        <span id="uiDiffBadge" class="badge badge-amber">TB</span>
+        <span id="uiRound" class="font-pixel c-gold" style="font-size:19px;">PHIÊN 1/8</span>
+        <span style="color:#785838;">|</span>
+        <span id="uiDay" class="font-pixel c-white" style="font-size:19px;">N1/3</span>
+        <span style="color:#785838;">|</span>
+        <span id="uiActions" class="font-pixel" style="font-size:19px; color:#fde047;">Lượt: 3</span>
+      </div>
+
+      <div class="stat-pill green-border" title="Ngân sách Quốc gia">
+        <span>💰</span>
+        <span id="uiBudget" class="font-pixel c-green" style="font-size:21px;">135</span>
+      </div>
+
+      <div class="stat-pill blue-border" title="Quyền lực / Uy tín Chính trị">
+        <span>⚡</span>
+        <span id="uiPower" class="font-pixel c-sky" style="font-size:21px;">65</span>
+      </div>
+
+      <div class="stat-pill red-border" title="Độ Nóng / Căng thẳng (100% & CD:0 kích hoạt Bỏ phiếu Bất tín nhiệm)">
+        <span>🔥</span>
+        <div class="mini-bar"><div id="uiTensionBar" class="bar-tension" style="width:25%;"></div></div>
+        <span id="uiTensionText" class="font-pixel c-red" style="font-size:19px;">25%</span>
+        <span id="uiCooldownBadge" class="badge badge-sky hidden">CD:3</span>
+      </div>
+
+      <div class="stat-pill green-border" title="Ủng hộ Dư luận Xã hội (≥70% mở nút Kêu gọi hóa giải Bất tín nhiệm)">
+        <span>📣</span>
+        <div class="mini-bar"><div id="uiPublicBar" class="bar-public" style="width:25%;"></div></div>
+        <span id="uiPublicText" class="font-pixel c-green" style="font-size:19px;">25%</span>
+      </div>
+
+      <div class="stat-pill" id="uiTiePill" title="Số lần hòa phiếu liên tiếp (quá 2 lần sẽ kích hoạt Chính phủ tạm đóng cửa)">
+        <span>⚖️</span>
+        <span class="font-pixel" style="font-size:18px;">HÒA: <span id="uiTieCount">0</span>/2</span>
+      </div>
+
+      <div class="stat-pill gold-border" title="Dự báo phiếu các Bộ trưởng đang có mặt (Thuận / Do dự / Chống)">
+        <span class="font-pixel c-green" style="font-size:20px;">✓<span id="uiYesEst">0</span></span>
+        <span style="color:#6b5b4a;">/</span>
+        <span class="font-pixel c-gold" style="font-size:20px;">?<span id="uiMaybeEst">0</span></span>
+        <span style="color:#6b5b4a;">/</span>
+        <span class="font-pixel c-red" style="font-size:20px;">✕<span id="uiNoEst">0</span></span>
+      </div>
+
+      <button id="btnTitles" class="rpg-btn icon-btn" title="Bộ sưu tập 13 Danh hiệu">🏆 <span id="uiTitleCount">0/13</span></button>
+      <button id="btnAudio" class="rpg-btn icon-btn" title="Bật/Tắt nhạc nền cổ điển & hiệu ứng"><span id="audioIcon">🔇</span></button>
+      <button id="btnAudioMode" class="rpg-btn icon-btn" title="Chuyển giữa nhạc Web Audio Synth và file MP3 ngoài">Synth</button>
+      <button id="btnSaveLoad" class="rpg-btn icon-btn" title="Lưu / Tải (localStorage & JSON)">💾</button>
+    </div>
+  </header>
+
+  <!-- ================= KHU VỰC CHƠI CHÍNH ================= -->
+  <main class="main-layout">
+
+    <!-- CỘT TRÁI: PHÒNG HỌP CANVAS 2D PIXEL-ART + HÀNH ĐỘNG + BIÊN BẢN -->
+    <section class="left-col">
+      <div id="canvasWrapper" class="rpg-box canvas-wrapper">
+        <canvas id="gameCanvas" width="480" height="300"></canvas>
+        <div id="tensionOverlay" class="canvas-vignette"></div>
+
+        <!-- Chú thích 4 phe phái -->
+        <div class="faction-legend">
+          <span class="legend-item"><span class="dot dot-economy"></span>Kinh tế</span>
+          <span class="legend-item"><span class="dot dot-conserv"></span>Bảo thủ</span>
+          <span class="legend-item"><span class="dot dot-populist"></span>Dân túy</span>
+          <span class="legend-item"><span class="dot dot-tech"></span>Kỹ trị</span>
+        </div>
+
+        <!-- Trạng thái nhạc cổ điển -->
+        <div id="musicIndicator" class="music-indicator">🎵 Nhạc: Đang tắt</div>
+
+        <!-- Banner Biểu quyết -->
+        <div id="votingBanner" class="voting-banner hidden">
+          <div id="votingBannerTitle" class="font-pixel c-gold" style="font-size:21px;">BIỂU QUYẾT QUỐC HỘI</div>
+          <div class="voting-counts">
+            <div class="font-pixel c-green" style="font-size:28px;">THUẬN: <span id="voteYesCount">0</span></div>
+            <div class="font-pixel c-muted" style="font-size:20px;">VS</div>
+            <div class="font-pixel c-red" style="font-size:28px;">CHỐNG: <span id="voteNoCount">0</span></div>
+            <div id="voteAbstainWrap" class="font-pixel c-amber hidden" style="font-size:22px;">TRẮNG: <span id="voteAbstainCount">0</span></div>
+          </div>
+          <div id="voteProgressText" class="c-amber" style="font-size:12px; margin-top:2px;">Đang chờ kiểm phiếu...</div>
+        </div>
+
+        <!-- Banner Cảnh áp giải 10 giây -->
+        <div id="arrestBanner" class="arrest-banner hidden">
+          <div class="font-pixel c-gold" style="font-size:22px;">🚨 THI HÀNH LỆNH ÁP GIẢI • <span id="arrestCountdown">10</span>s</div>
+          <div id="arrestTargetText" style="font-size:12px; color:#fecaca; margin-top:2px;">Cảnh vệ đang dẫn giải nghi phạm ra khỏi phòng họp...</div>
+        </div>
+
+        <!-- Hộp Người chơi bỏ lá phiếu quyết định -->
+        <div id="playerVoteBox" class="rpg-box player-vote-box hidden">
+          <div class="font-pixel c-gold" style="font-size:26px;">⚖️ LÁ PHIẾU CHỦ TỌA CỦA BẠN</div>
+          <p id="playerVoteSummary" style="font-size:13px; color:#fef3c7; margin:6px 0 12px;"></p>
+          <div class="btn-grid-2">
+            <button id="btnVoteYes" class="rpg-btn rpg-btn-yes font-pixel" style="font-size:24px; padding:8px;">✓ THUẬN</button>
+            <button id="btnVoteNo" class="rpg-btn rpg-btn-no font-pixel" style="font-size:24px; padding:8px;">✕ CHỐNG</button>
+          </div>
+          <button id="btnUseSeal" class="rpg-btn rpg-btn-seal font-pixel hidden" style="width:100%; margin-top:10px; font-size:21px; padding:8px;">
+            📣 KÊU GỌI DƯ LUẬN XÃ HỘI (HÓA GIẢI)
+          </button>
+        </div>
+
+        <!-- Popup Mật báo / Đi đêm AI -->
+        <div id="dmPopup" class="rpg-box dm-popup hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="font-pixel c-gold" style="font-size:20px;">📩 MẬT BÁO ĐI ĐÊM</span>
+            <span id="dmSender" class="c-amber" style="font-size:11px; font-weight:700;"></span>
+          </div>
+          <p id="dmText" style="font-size:12.5px; color:#f5f0e6; margin:0 0 10px; line-height:1.4;"></p>
+          <div class="btn-grid-2">
+            <button id="dmAccept" class="rpg-btn rpg-btn-yes" style="font-size:12px;">✓ Chấp nhận</button>
+            <button id="dmDecline" class="rpg-btn rpg-btn-no" style="font-size:12px;">✕ Từ chối</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh hành động dưới Canvas -->
+      <div class="action-bar">
+        <div class="quorum-strip">
+          <span class="stat-pill">👥 Có mặt: <strong id="uiPresent" class="c-gold">14+1</strong></span>
+          <span class="stat-pill">🎯 Ngưỡng thông qua: <strong id="uiThreshold" class="c-green">8/15</strong></span>
+          <span class="stat-pill hidden" id="uiSealedPill">🔒 Niêm phong: <strong id="uiSealedCount" class="c-red">0</strong></span>
+        </div>
+        <div class="action-bar-right">
+          <button id="btnCoolDown" class="rpg-btn rpg-btn-cool font-pixel" style="font-size:20px; padding:6px 14px;">🧊 HẠ NHIỆT SỚM</button>
+          <button id="btnCallVote" class="rpg-btn rpg-btn-gold font-pixel" style="font-size:21px; padding:6px 16px;">🔨 BỎ PHIẾU NGAY</button>
+        </div>
+      </div>
+
+      <!-- Biên bản & Mật báo -->
+      <div class="rpg-box log-box">
+        <div class="log-header">
+          <span>📜 BIÊN BẢN & MẬT BÁO NGHỊ TRƯỜNG</span>
+          <span id="logHint" class="c-muted" style="font-size:11px; font-weight:400;">Quá bán động • Quá 2 lần hòa liên tiếp → Tạm đóng cửa</span>
+        </div>
+        <div id="logList" class="log-list"></div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI: HỒ SƠ BỘ TRƯỞNG & THAO TÁC -->
+    <aside class="rpg-box right-col">
+      <!-- Khi chưa chọn Bộ trưởng -->
+      <div id="emptyPanel" class="empty-panel">
+        <div style="font-size:46px; opacity:0.85;">⚖️</div>
+        <h2 class="font-pixel c-gold" style="font-size:28px; margin:0;">BÀN CỜ QUYỀN LỰC</h2>
+        <p style="font-size:12.5px; margin:0; line-height:1.45;">
+          Nhấp vào một Bộ trưởng trên sơ đồ phòng họp để đàm phán, <strong>điều tra Scandal</strong>,
+          <strong>bắt giữ & áp giải 10 giây</strong> hoặc thực thi cải tổ nội các.
+        </p>
+        <div class="guide-card">
+          <div><span class="dot dot-populist"></span> <strong>Đồng thuận (≥65%)</strong>: Biểu cảm vui, bỏ THUẬN</div>
+          <div><span class="dot dot-economy"></span> <strong>Do dự (40–64%)</strong>: Dễ bị đi đêm tác động / bỏ trắng</div>
+          <div><span class="dot dot-conserv"></span> <strong>Phản đối (&lt;40%)</strong>: Tức giận (bốc khói), bỏ CHỐNG</div>
+          <div><span class="c-gold">🚨</span> <strong>Áp giải 10s</strong>: Ghế có Scandal bị niêm phong & khóa bổ nhiệm trong phiên đó</div>
+          <div><span class="c-red">⚠</span> <strong>Hòa phiếu quá 2 lần</strong>: Kích hoạt Chính phủ tạm đóng cửa</div>
+          <div><span class="c-green">📣</span> <strong>Dư luận ≥70%</strong>: Hóa giải Bỏ phiếu Bất tín nhiệm</div>
+        </div>
+      </div>
+
+      <!-- Khi đã chọn Bộ trưởng -->
+      <div id="ministerPanel" class="minister-panel hidden">
+        <div class="minister-head">
+          <div>
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:5px;">
+              <span id="mRole" class="c-gold" style="font-size:11px; font-weight:700; letter-spacing:0.8px;">BỘ TRƯỞNG</span>
+              <span id="mFactionBadge" class="badge badge-economy">Kinh tế</span>
+            </div>
+            <h2 id="mName" class="font-pixel minister-name">Ông Hoàng</h2>
+          </div>
+          <span id="mStatusBadge" class="badge badge-amber">DO DỰ</span>
+        </div>
+
+        <div class="sub-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Lập trường: <strong id="mTrait" class="c-white">Cứng đầu</strong></span>
+            <span id="mSupportText" class="font-pixel c-gold" style="font-size:20px;">50%</span>
+          </div>
+          <div class="support-bar-track">
+            <div id="mSupportBar" class="support-bar-fill" style="width:50%; background:#facc15;"></div>
+          </div>
+          <div id="mScandalBanner" class="scandal-alert hidden">📁❗ ĐÃ CÓ HỒ SƠ SAI PHẠM (ĐỦ CĂN CỨ ÁP GIẢI 10s)</div>
+          <div id="mSealedBanner" class="sealed-alert hidden">🔒 GHẾ ĐANG NIÊM PHONG — KHÓA BỔ NHIỆM TRONG PHIÊN NÀY</div>
+        </div>
+
+        <div class="sub-card demand-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="c-gold" style="font-weight:700;">📌 Yêu sách:</span>
+            <span id="mDemandTag" class="badge badge-amber">Ngân sách</span>
+          </div>
+          <p id="mDemand" style="margin:0; font-style:italic; color:#fef3c7; line-height:1.38;">"..."</p>
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:#c9b595; border-top:1px solid rgba(140,109,70,0.35); padding-top:4px;">
+            <span>Thân với: <strong id="mAllyName" class="c-sky">...</strong></span>
+            <span id="mDealtTag" class="c-green hidden" style="font-weight:700;">✓ Đã chốt</span>
+          </div>
+        </div>
+
+        <!-- Nhóm 1: Thương lượng -->
+        <div class="btn-stack">
+          <button id="actComply" class="rpg-btn act-btn">
+            <div>
+              <div class="act-title c-green">🤝 Chấp nhận yêu sách</div>
+              <div class="act-desc">Tăng mạnh thiện cảm (+36%~45%), giảm -8%🔥</div>
+            </div>
+            <span id="costComply" class="font-pixel c-amber" style="font-size:18px;">-28💰</span>
+          </button>
+
+          <div class="btn-grid-2">
+            <button id="actNegotiate" class="rpg-btn act-btn-col">
+              <div class="act-title c-sky">🗣️ Thỏa hiệp</div>
+              <div id="chanceNegotiate" class="act-desc">Tỷ lệ: 65%</div>
+            </button>
+            <button id="actThreat" class="rpg-btn act-btn-col">
+              <div class="act-title c-red">⚡ Đe dọa</div>
+              <div class="act-desc">Rủi ro tăng 🔥</div>
+            </button>
+          </div>
+
+          <button id="actProxy" class="rpg-btn act-btn" style="border-color:rgba(168,85,247,0.75);">
+            <div>
+              <div class="act-title c-purple">🕊️ Nhờ vận động đồng minh</div>
+              <div class="act-desc">Cần thiện cảm ≥65% | +26% cho bạn thân</div>
+            </div>
+            <span class="font-pixel c-purple" style="font-size:18px;">-10⚡</span>
+          </button>
+        </div>
+
+        <!-- Nhóm 2: Quyền hạn đặc biệt -->
+        <div style="border-top:1px solid rgba(140,109,70,0.45); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
+          <div class="font-pixel c-red" style="font-size:18px; letter-spacing:0.8px;">⚖️ QUYỀN HẠN ĐẶC BIỆT & THANH TRỪNG</div>
+          <div class="btn-grid-2">
+            <button id="actInvestigate" class="rpg-btn act-btn-col" style="border-color:rgba(234,179,8,0.75);">
+              <div class="act-title c-gold">🕵️ Điều tra Scandal</div>
+              <div class="act-desc">-20💰 | Truy sai phạm</div>
+            </button>
+            <button id="actWarn" class="rpg-btn act-btn-col" style="border-color:rgba(249,115,22,0.75);">
+              <div class="act-title c-orange">⚠️ Cảnh cáo</div>
+              <div class="act-desc">Răn đe / ép thuận</div>
+            </button>
+          </div>
+
+          <button id="actArrest" class="rpg-btn rpg-btn-arrest act-btn hidden">
+            <div>
+              <div class="act-title c-gold">🚨 BẮT GIỮ & ÁP GIẢI (10s)</div>
+              <div class="act-desc">Chính danh: +3%🔥, +10%📣 | Niêm phong ghế trong phiên</div>
+            </div>
+            <span class="font-pixel c-gold" style="font-size:18px;">-5⚡</span>
+          </button>
+
+          <button id="actFire" class="rpg-btn rpg-btn-danger act-btn">
+            <div>
+              <div class="act-title" style="color:#fecaca;">🪓 SA THẢI THƯỜNG</div>
+              <div id="fireHint" class="act-desc">Không Scandal: +22%🔥 & Domino giảm phiếu phe!</div>
+            </div>
+            <span id="costFire" class="font-pixel c-amber" style="font-size:18px;">-15⚡</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ================= MODAL BẮT ĐẦU ================= -->
+  <div id="startModal" class="modal-backdrop">
+    <div class="rpg-box modal-card">
+      <div style="text-align:center;">
+        <div style="font-size:44px; line-height:1;">🏛️</div>
+        <h1 class="font-pixel c-gold" style="font-size:46px; margin:4px 0 0; line-height:1;">QUỐC HỘI BÓNG TỐI</h1>
+        <p class="font-pixel c-amber" style="font-size:21px; margin:4px 0 0;">VÁN CỜ QUYỀN LỰC TỐI THƯỢNG • PHIÊN BẢN v1.0</p>
+        <p style="font-size:12px; color:#c9b595; margin:6px 0 0;">
+          8 phiên họp • 14 Bộ trưởng • 4 phe phái • Quá bán động • Áp giải 10 giây • 13 Danh hiệu
+        </p>
+      </div>
+
+      <div>
+        <div class="font-pixel c-gold" style="font-size:22px; margin-bottom:6px;">1. CHỌN ĐỘ KHÓ</div>
+        <div class="diff-grid">
+          <button type="button" class="diff-card" data-diff="easy">
+            <div class="font-pixel c-green" style="font-size:22px;">🟢 DỄ (ỔN ĐỊNH)</div>
+            <div style="font-size:11.5px; color:#d9c8af; margin-top:4px;">Ngân sách 185, Quyền lực 85. Dễ điều tra & kiểm soát độ nóng.</div>
+          </button>
+          <button type="button" class="diff-card selected" data-diff="medium">
+            <div class="font-pixel c-gold" style="font-size:22px;">🟡 TRUNG BÌNH</div>
+            <div style="font-size:11.5px; color:#d9c8af; margin-top:4px;">Ngân sách 135, Quyền lực 65. Cân bằng & kịch tính chuẩn mực.</div>
+          </button>
+          <button type="button" class="diff-card" data-diff="hard">
+            <div class="font-pixel c-red" style="font-size:22px;">🔴 KHÓ (KHỦNG HOẢNG)</div>
+            <div style="font-size:11.5px; color:#d9c8af; margin-top:4px;">Ngân sách 100, Quyền lực 50. Phe cánh phản đòn dữ dội.</div>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="font-pixel c-gold" style="font-size:22px; margin-bottom:6px;">2. DỰ LUẬT MỞ MÀN</div>
+        <input type="text" id="proposalInput" class="text-input" maxlength="95"
+               placeholder="Nhập tên dự luật mở màn (hoặc chọn nhanh chủ đề bên dưới)...">
+        <div class="topic-row" id="topicButtons" style="margin-top:8px;">
+          <button type="button" class="rpg-btn" style="font-size:12px;" data-topic="economy">💰 Kinh tế</button>
+          <button type="button" class="rpg-btn" style="font-size:12px;" data-topic="defense">🛡️ Quốc phòng</button>
+          <button type="button" class="rpg-btn" style="font-size:12px;" data-topic="health">🏥 Y tế</button>
+          <button type="button" class="rpg-btn" style="font-size:12px;" data-topic="env">🌿 Năng lượng</button>
+          <button type="button" class="rpg-btn" style="font-size:12px;" data-topic="law">⚖️ Hiến định (2/3)</button>
+        </div>
+      </div>
+
+      <div class="btn-grid-2">
+        <button id="btnStartGame" class="rpg-btn rpg-btn-gold font-pixel" style="font-size:28px; padding:10px;">
+          🔨 KHAI MẠC PHIÊN HỌP
+        </button>
+        <button id="btnResumeSave" class="rpg-btn font-pixel hidden" style="font-size:24px; padding:10px;">
+          ▶ TIẾP TỤC VÁN ĐÃ LƯU
+        </button>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button id="btnOpenTitlesStart" class="rpg-btn" style="font-size:12px;">🏆 Xem 13 Danh hiệu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL WHISTLEBLOWER / RÒ RỈ TIN MẬT ================= -->
+  <div id="whistleModal" class="modal-backdrop hidden">
+    <div class="rpg-box modal-card narrow" style="border-color:#f87171;">
+      <div style="text-align:center;">
+        <div class="font-pixel c-red" style="font-size:30px;">🕵️ HỒ SƠ MẬT • WHISTLEBLOWER</div>
+        <p id="whistleTitle" class="c-gold" style="font-size:13px; font-weight:700; margin:4px 0 0;"></p>
+      </div>
+      <p id="whistleBody" style="font-size:13px; line-height:1.5; margin:0; color:#fef3c7;"></p>
+      <div class="btn-stack">
+        <button id="wbPublic" class="rpg-btn rpg-btn-arrest act-btn">
+          <div>
+            <div class="act-title c-gold">📣 Công khai hồ sơ mật</div>
+            <div class="act-desc">Lộ ngay Scandal để áp giải 10s, +12%📣 Dư luận, +12%🔥</div>
+          </div>
+        </button>
+        <button id="wbLeverage" class="rpg-btn act-btn" style="border-color:#38bdf8;">
+          <div>
+            <div class="act-title c-sky">🤫 Giữ bí mật để mặc cả</div>
+            <div class="act-desc">Ép Bộ trưởng đổi phiếu (+30% ủng hộ), -5⚡, rủi ro rò rỉ</div>
+          </div>
+        </button>
+        <button id="wbCoverup" class="rpg-btn act-btn" style="border-color:#ef4444;">
+          <div>
+            <div class="act-title c-red">🧹 Chi tiền bưng bít</div>
+            <div class="act-desc">Tốn -25💰, hạ -14%🔥 nhưng có nguy cơ báo chí phanh phui</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL BỔ NHIỆM TÂN BỘ TRƯỞNG ================= -->
+  <div id="appointModal" class="modal-backdrop hidden">
+    <div class="rpg-box modal-card">
+      <div style="text-align:center;">
+        <div class="font-pixel c-gold" style="font-size:32px;">🪑 BỔ NHIỆM TÂN BỘ TRƯỞNG</div>
+        <p id="appointSubtitle" style="font-size:13px; color:#fde68a; margin:4px 0 0;">Chọn 1 trong 3 ứng viên để lấp đầy ghế trống:</p>
+      </div>
+      <div id="candidateList" class="cand-grid"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL HẠ NHIỆT SỚM ================= -->
+  <div id="coolDownModal" class="modal-backdrop hidden">
+    <div class="rpg-box modal-card narrow" style="border-color:#38bdf8;">
+      <div style="text-align:center;">
+        <div class="font-pixel c-sky" style="font-size:32px;">🧊 HẠ NHIỆT SỚM</div>
+        <p style="font-size:12.5px; color:#fde68a; margin:4px 0 0;">Nhượng bộ có chọn lọc để hạ Độ Nóng (🔥) trước khi bùng phát Bất tín nhiệm:</p>
+      </div>
+      <div class="btn-stack">
+        <button id="coolOptBudget" class="rpg-btn act-btn" style="border-color:#22c55e;">
+          <div>
+            <div class="act-title c-green">💰 Rút điều khoản / Cấp gói xoa dịu</div>
+            <div class="act-desc">Giảm -24% Độ Nóng (🔥)</div>
+          </div>
+          <span class="font-pixel c-green" style="font-size:20px;">-30💰</span>
+        </button>
+        <button id="coolOptPower" class="rpg-btn act-btn" style="border-color:#38bdf8;">
+          <div>
+            <div class="act-title c-sky">⚡ Chia sẻ quyền lực / Ưu tiên đề án</div>
+            <div class="act-desc">Giảm -28% Độ Nóng (🔥)</div>
+          </div>
+          <span class="font-pixel c-sky" style="font-size:20px;">-18⚡</span>
+        </button>
+        <button id="coolOptCancel" class="rpg-btn font-pixel" style="font-size:20px;">ĐÓNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL KẾT QUẢ PHIÊN / HÒA PHIẾU ================= -->
+  <div id="endModal" class="modal-backdrop hidden">
+    <div class="rpg-box modal-card narrow" style="text-align:center;">
+      <div id="endIcon" style="font-size:52px; line-height:1;">🎉</div>
+      <h2 id="endTitle" class="font-pixel c-green" style="font-size:38px; margin:0;">THÔNG QUA!</h2>
+      <div class="sub-card" style="flex-direction:row; justify-content:center; gap:18px; font-size:24px;" id="endScoreRow">
+        <span class="font-pixel c-green">THUẬN: <span id="endYes">0</span></span>
+        <span class="font-pixel c-red">CHỐNG: <span id="endNo">0</span></span>
+        <span id="endAbstainBadge" class="font-pixel c-amber hidden">TRẮNG: <span id="endAbstain">0</span></span>
+      </div>
+      <p id="endNote" class="c-gold" style="font-size:12px; font-weight:700; margin:0;"></p>
+      <p id="endDesc" style="font-size:13px; color:#f5f0e6; margin:0; line-height:1.45;"></p>
+      <div class="btn-stack">
+        <button id="btnCallPublicEnd" class="rpg-btn rpg-btn-seal font-pixel hidden" style="font-size:22px; padding:8px;">
+          📣 KÊU GỌI DƯ LUẬN XÃ HỘI (HỦY BẤT TÍN NHIỆM)
+        </button>
+        <button id="btnNextRound" class="rpg-btn rpg-btn-gold font-pixel" style="font-size:24px; padding:9px;">
+          ▶ SANG PHIÊN TIẾP THEO
+        </button>
+        <button id="btnContinueEndless" class="rpg-btn font-pixel hidden" style="font-size:20px; padding:8px;">
+          ♾️ TIẾP TỤC CHẾ ĐỘ VÔ TẬN
+        </button>
+        <button id="btnRestart" class="rpg-btn font-pixel" style="font-size:19px;">
+          🔄 CHƠI LẠI TỪ ĐẦU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL TỔNG KẾT NHIỆM KỲ & KẾT THÚC ĐA TẦNG ================= -->
+  <div id="finaleModal" class="modal-backdrop hidden">
+    <div class="rpg-box modal-card wide" style="text-align:center;">
+      <div id="finaleIcon" style="font-size:54px; line-height:1;">👑</div>
+      <div class="font-pixel c-amber" style="font-size:18px; letter-spacing:1.2px;">HỒ SƠ TỔNG KẾT NHIỆM KỲ</div>
+      <h2 id="finaleTitle" class="font-pixel c-gold" style="font-size:40px; margin:0; line-height:1.05;">ĐẠI CẢI CÁCH HOÀNG KIM</h2>
+      <p id="finaleDesc" style="font-size:13.5px; color:#f5f0e6; margin:0 auto; max-width:580px; line-height:1.5;"></p>
+
+      <div id="finaleStatsGrid" class="sub-card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; text-align:center;"></div>
+
+      <div style="text-align:left;">
+        <div class="font-pixel c-gold" style="font-size:22px; margin-bottom:6px;">🏆 DANH HIỆU ĐẠT ĐƯỢC TRONG VÁN NÀY</div>
+        <div id="finaleTitlesList" class="titles-grid"></div>
+      </div>
+
+      <div class="btn-grid-2">
+        <button id="btnFinaleEndless" class="rpg-btn rpg-btn-gold font-pixel" style="font-size:23px; padding:9px;">♾️ CHƠI TIẾP (VÔ TẬN)</button>
+        <button id="btnFinaleRestart" class="rpg-btn font-pixel" style="font-size:23px; padding:9px;">🔄 NHIỆM KỲ MỚI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL BỘ SƯU TẬP 13 DANH HIỆU ================= -->
+  <div id="titlesModal" class="modal-backdrop hidden">
+    <div class="rpg-box modal-card wide">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="font-pixel c-gold" style="font-size:30px;">🏆 BỘ SƯU TẬP 13 DANH HIỆU</div>
+        <span id="titlesSummaryBadge" class="badge badge-amber">0/13 ĐÃ MỞ</span>
+      </div>
+      <div id="allTitlesGrid" class="titles-grid"></div>
+      <button id="btnCloseTitles" class="rpg-btn font-pixel" style="font-size:20px;">ĐÓNG</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL LƯU / TẢI DỮ LIỆU ================= -->
+  <div id="saveModal" class="modal-backdrop hidden">
+    <div class="rpg-box modal-card narrow">
+      <div style="text-align:center;">
+        <div class="font-pixel c-gold" style="font-size:30px;">💾 LƯU / TẢI VÁN CHƠI</div>
+        <p style="font-size:12px; color:#c9b595; margin:4px 0 0;">Tự động lưu trên trình duyệt (localStorage), hỗ trợ xuất/nhập JSON.</p>
+      </div>
+      <textarea id="saveJsonArea" rows="5" class="json-area" placeholder="Mã JSON lưu trữ sẽ hiện ở đây..."></textarea>
+      <div class="btn-grid-2">
+        <button id="btnExportJson" class="rpg-btn rpg-btn-gold" style="font-size:12px;">📤 Copy JSON</button>
+        <button id="btnDownloadJson" class="rpg-btn rpg-btn-cool" style="font-size:12px;">⬇️ Tải file .json</button>
+      </div>
+      <div class="btn-grid-2">
+        <button id="btnImportJson" class="rpg-btn rpg-btn-yes" style="font-size:12px;">📥 Nhập từ JSON</button>
+        <button id="btnClearSave" class="rpg-btn rpg-btn-danger" style="font-size:12px;">🗑️ Xóa lưu máy</button>
+      </div>
+      <button id="btnCloseSave" class="rpg-btn font-pixel" style="font-size:20px;">ĐÓNG</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Traditional scripts (zero CORS issues when opening index.html locally OR on GitHub Pages) -->
+  <script src="./js/data.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/game.js"></script>
+</body>
+</html>
